@@ -48,6 +48,17 @@ public class Application {
             return;
         }
         //endregion
+        
+        if ("GET".equals(method) && "/tasks".equals(path)) {
+        	
+        	if (resultat) {
+                sendResponse(exchange, 200, "OK");
+            } else {
+                sendResponse(exchange, 204, "no content");
+            }
+            return;
+        }
+        
 
         //region Manage GET /tasks/{id}
         Matcher m = ID_PATH.matcher(path);

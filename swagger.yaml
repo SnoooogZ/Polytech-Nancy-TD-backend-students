@@ -14,6 +14,28 @@ tags:
 
 paths:
     /tasks:
+		
+		
+		
+		
+		
+		
+		parameters: 
+			-   in: path
+			    name: todo-only
+			    required: true
+			    description: type booléen indiquant s'il faut seulement récupérer les tâches à réaliser
+			    schema:
+			        type: boolean
+			        minimum: 0
+		
+					
+					
+					
+					
+					
+					
+					
         post:
             tags: [ tasks ]
             summary: Créer une tâche
@@ -38,6 +60,29 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/Task'
 
+								
+								
+								
+								
+								
+								
+		get:
+			tags: [ tasks ]
+			summary: Récupère l'ensemble des tâches
+			description: Récupère l'ensemble des tâches
+			operationID: listTask
+			responses:
+				'200':
+					description: 'OK'
+				'204':
+					description: 'No content'
+
+								
+								
+		
+					
+					
+					
     /tasks/{id}:
         parameters:
             -   in: path
@@ -61,6 +106,39 @@ paths:
                                 $ref: '#/components/schemas/Task'
                 '404':
                     description: Tâche non trouvée
+		
+					
+					
+					
+					
+					
+		delete:
+			tags: [ tasks ]
+			summary: Supprimer une tâche
+			description: Supprimer une tâche par son id
+			operationId: delTaskById
+			responses:
+				'204':
+					description: No content
+				'404':
+				    description: Not found
+					
+		put:
+			tags: [ tasks ]
+			summary: Modifier une tâche
+			description: modifie une tâche à partir d’un JSON
+			operationId: putTaskById
+			responses:
+				'204':
+					description: No content
+				'404':
+				    description: Not found
+					
+					
+					
+					
+					
+					
 components:
     schemas:
         Task:
