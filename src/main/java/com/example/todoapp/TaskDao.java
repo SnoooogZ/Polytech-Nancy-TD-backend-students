@@ -1,5 +1,6 @@
 package com.example.todoapp;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -35,4 +36,16 @@ public class TaskDao {
     public Optional<Task> findById(int id) {
         return Optional.ofNullable(storage.get(id));
     }
+
+    public Collection<Task> findAll() {
+        return storage.values();
+    }
+    
+    public boolean deleteById(int id) {
+        return storage.remove(id) != null;
+    }
 }
+
+
+
+

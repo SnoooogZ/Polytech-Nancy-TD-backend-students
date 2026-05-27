@@ -14,73 +14,61 @@ tags:
 
 paths:
     /tasks:
-		
-		
-		
-		
-		
-		
+	get:		
+		tags: [ tasks ]
+		      summary: Récupère l'ensemble des tâches
+		      description: Récupère l'ensemble des tâches (toutes ou uniquement celles à faire)
+		      operationId: listTasks		
 		parameters: 
-			-   in: path
+			-   in: query
 			    name: todo-only
-			    required: true
+			    required: false
 			    description: type booléen indiquant s'il faut seulement récupérer les tâches à réaliser
 			    schema:
 			        type: boolean
-			        minimum: 0
-		
+			        minimum: 0			
+					responses:
+					        '200':
+					          description: OK
+					          content:
+					            application/json:
+					              schema:
+					                type: array
+					                items:
+					                  $ref: '#/components/schemas/Task'
+					        '204':
+					          description: No content					
 					
 					
-					
-					
-					
-					
-					
-        post:
-            tags: [ tasks ]
-            summary: Créer une tâche
-            operationId: createTask
-            requestBody:
-                required: true
+	
+							  				
+									
+    post:
+        tags: [ tasks ]
+        summary: Créer une tâche
+        operationId: createTask
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Task'
+        responses:
+            '201':
+                description: Tâche créée avec succès
+                headers:
+                    Location:
+                        description: URL de la ressource créée
+                        schema:
+                            type: string
+                            example: /tasks/1
                 content:
                     application/json:
                         schema:
                             $ref: '#/components/schemas/Task'
-            responses:
-                '201':
-                    description: Tâche créée avec succès
-                    headers:
-                        Location:
-                            description: URL de la ressource créée
-                            schema:
-                                type: string
-                                example: /tasks/1
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/Task'
 
-								
-								
-								
-								
-								
-								
-		get:
-			tags: [ tasks ]
-			summary: Récupère l'ensemble des tâches
-			description: Récupère l'ensemble des tâches
-			operationID: listTask
-			responses:
-				'200':
-					description: 'OK'
-				'204':
-					description: 'No content'
-
-								
-								
+							
 		
-					
 					
 					
     /tasks/{id}:
@@ -126,8 +114,15 @@ paths:
 		put:
 			tags: [ tasks ]
 			summary: Modifier une tâche
-			description: modifie une tâche à partir d’un JSON
-			operationId: putTaskById
+		    description: Modifie une tâche à partir d’un JSON
+		    operationId: putTaskById
+		    requestBody:
+		    required: true
+		    content:
+		    application/json:
+		    schema:
+		    $ref: '#/components/schemas/Task'
+			
 			responses:
 				'204':
 					description: No content

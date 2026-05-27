@@ -8,9 +8,11 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.nonNull;
@@ -37,7 +39,7 @@ public class Application {
     private static void handleTasks(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
-
+        String query = exchange.getRequestURI().getQuery();
         //region Manage POST /tasks
         if ("POST".equals(method) && "/tasks".equals(path)) {
             Task input = JsonUtils.deserialize(new String(exchange.getRequestBody().readAllBytes(), UTF_8), Task.class);
@@ -49,31 +51,73 @@ public class Application {
         }
         //endregion
         
+        
+        
+        
         if ("GET".equals(method) && "/tasks".equals(path)) {
-        	
-        	if (resultat) {
-                sendResponse(exchange, 200, "OK");
-            } else {
-                sendResponse(exchange, 204, "no content");
+            boolean todoOnly = nonNull(query) && query.contains("todo-only=true");
+            
+            Collection<Task> tasks = dao.findAll();
+            if (todoOnly) {
+                tasks = tasks.stream()
+                        .filter(task -> !task.done()) // todo-only signifie done == false
+                        .collect(Collectors.toList());
             }
-            return;
+
+            if (tasks.isEmpty()) {
+                sendResponse(exchange, 204, null); // 204 No Content
+            } else {
+                sendResponse(exchange, 200, JsonUtils.serialize(tasks)); // 200 OK + JSON
+            }
+            return;    
         }
+        
+        
+        
+        
         
 
         //region Manage GET /tasks/{id}
         Matcher m = ID_PATH.matcher(path);
-        if ("GET".equals(method) && m.matches()) {
+        if (m.matches()) {
             int id = Integer.parseInt(m.group(1));
-            Optional<Task> task = dao.findById(id);
 
-            if (task.isPresent()) {
-                sendResponse(exchange, 200, JsonUtils.serialize(task.get()));
-            } else {
-                sendResponse(exchange, 404, null);
+            // GET /tasks/{id} (Lecture)
+            if ("GET".equals(method)) {
+                Optional<Task> task = dao.findById(id);
+                if (task.isPresent()) {
+                    sendResponse(exchange, 200, JsonUtils.serialize(task.get()));
+                } else {
+                    sendResponse(exchange, 404, null);
+                }
+                return;
             }
-            return;
+
+            // DELETE /tasks/{id} (Suppression)
+            if ("DELETE".equals(method)) {
+                boolean removed = dao.deleteById(id);
+                if (removed) {
+                    sendResponse(exchange, 204, null); // 204 No Content
+                } else {
+                    sendResponse(exchange, 404, null); // 404 Not Found
+                }
+                return;
+            }
+
+            // PUT /tasks/{id} (Modification)
+            if ("PUT".equals(method)) {
+                Optional<Task> existingTask = dao.findById(id);
+                if (existingTask.isPresent()) {
+                    Task input = JsonUtils.deserialize(new String(exchange.getRequestBody().readAllBytes(), UTF_8), Task.class);
+                    Task updatedTask = new Task(id, input.title(), input.description(), input.done());
+                    dao.save(updatedTask);
+                    sendResponse(exchange, 204, null); 
+                } else {
+                    sendResponse(exchange, 404, null);
+                }
+                return;
+            }
         }
-        //endregion
 
         // Sinon → 404
         sendResponse(exchange, 404, null);
