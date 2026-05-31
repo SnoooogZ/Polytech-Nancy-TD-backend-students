@@ -1,9 +1,10 @@
 openapi: 3.0.3
 info:
     title: TODO API
-    version: 1.0.0
+    version: 2.0.0
     description: >
         API de gestion d'une TODO List.
+		Avec Présentation, Service, DTO et SQLite
 servers:
     -   url: http://localhost:8080
         description: Serveur local de développement
@@ -25,24 +26,25 @@ paths:
 			    required: false
 			    description: type booléen indiquant s'il faut seulement récupérer les tâches à réaliser
 			    schema:
-			        type: boolean
-			        minimum: 0			
+			        type: boolean			
 					responses:
 					        '200':
-					          description: OK
-					          content:
-					            application/json:
-					              schema:
-					                type: array
-					                items:
-					                  $ref: '#/components/schemas/Task'
+					          	description: OK
+					          	content:
+					            	application/json:
+					              		schema:
+					                		type: array
+					                		items:
+					                  			$ref: '#/components/schemas/TaskResponseDto'
 					        '204':
-					          description: No content					
+					          	description: No content					
 					
-					
-	
+						  	'500':
+						    	description: unexpected error
 							  				
 									
+											
+											
     post:
         tags: [ tasks ]
         summary: Créer une tâche
@@ -52,10 +54,10 @@ paths:
             content:
                 application/json:
                     schema:
-                        $ref: '#/components/schemas/Task'
+                        $ref: '#/components/schemas/TaskCreateDto'
         responses:
             '201':
-                description: Tâche créée avec succès
+                description: OK
                 headers:
                     Location:
                         description: URL de la ressource créée
@@ -65,8 +67,15 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/Task'
-
+                            $ref: '#/components/schemas/TaskResponseDto'
+			'400':
+	          description: Bad Request
+	          content:
+	            application/json:
+	              schema:
+	                type: '#/components/schemas/ErrorDto'
+	        '500':
+	          description: unexpected error
 							
 		
 					
@@ -87,14 +96,15 @@ paths:
             operationId: getTaskById
             responses:
                 '200':
-                    description: Tâche trouvée avec succès
+                    description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/Task'
+                                $ref: '#/components/schemas/TaskResponseDto'
                 '404':
-                    description: Tâche non trouvée
-		
+                    description: not found
+				'500':
+					description: unexpected error
 					
 					
 					
@@ -105,56 +115,131 @@ paths:
 			summary: Supprimer une tâche
 			description: Supprimer une tâche par son id
 			operationId: delTaskById
+			parameters:
+			        - name: id
+			          in: path
+			          required: true
+			          description: Identifiant unique de la tâche à supprimer
+			          schema:
+			            type: integer
 			responses:
 				'204':
 					description: No content
 				'404':
 				    description: Not found
+				'500':
+				    description: unexpected error
 					
 		put:
 			tags: [ tasks ]
 			summary: Modifier une tâche
 		    description: Modifie une tâche à partir d’un JSON
 		    operationId: putTaskById
+			
+			parameters:
+			        - name: id
+			          in: path
+			          required: true
+			          description: Identifiant unique de la tâche à modifier
+			          schema:
+			            type: integer
+			
 		    requestBody:
-		    required: true
-		    content:
-		    application/json:
-		    schema:
-		    $ref: '#/components/schemas/Task'
+		    	required: true
+		    	content:
+		    		application/json:
+		    			schema:
+		    				$ref: '#/components/schemas/TaskUpdateDto'
 			
 			responses:
 				'204':
 					description: No content
 				'404':
 				    description: Not found
-					
-					
+				'400':
+		          	description: Invalid Request
+		          	content:
+		            	application/json:
+		              		schema:
+		               	 		$ref: '#/components/schemas/ErrorDto'
+				'500':
+				    description: unexpected error
 					
 					
 					
 					
 components:
     schemas:
-        Task:
-            type: object
-            description: Représentation d'une tâche
-            properties:
-                id:
-                    type: integer
-                    example: 1
-                title:
-                    type: string
-                    nullable: true
-                    example: Acheter du lait
-                description:
-                    type: string
-                    nullable: true
-                    example: 2L demi-écrémé
-                done:
-                    type: boolean
-                    nullable: true
-                    example: false
-            required:
-                - id
-                - title
+		TaskCreateDto:
+		    type: object
+		    required:
+		   		- title
+		    properties:
+		    	title:
+		        	type: string
+		          	maxLength: 50
+		          	example: "Réviser le cours de maths"
+		          	description: Le titre de la tâche (obligatoire, max 50 caractères)
+		       	description:
+		        	type: string
+		          	maxLength: 255
+		          	example: "Relire les slides sur la transformation en z"
+		          	description: Description optionnelle de la tâche (max 255 caractères)
+
+	    TaskUpdateDto:
+	    	type: object
+	      	required:
+	        	- title
+	        	- done
+	      	properties:
+	        	title:
+	          		type: string
+	          		maxLength: 50
+	          		example: "Réviser le cours d'API REST "
+	         	 	description: Le titre mis à jour de la tâche (obligatoire, max 50 caractères)
+	        	description:
+	          		type: string
+	          		maxLength: 255
+	          		example: "Relire les slides sur le cours"
+	          		description: Description mise à jour (max 255 caractères)
+	        	done:
+	          		type: boolean
+	          		example: true
+	          		description: Statut d'avancement (vrai si terminé, sinon faux)
+
+	    TaskResponseDto:
+	    	type: object
+	      	required:
+	        	- id
+	        	- title
+	        	- done
+	      	properties:
+	        	id:
+	          		type: integer
+	          		example: 1
+	          		description: Identifiant auto-incrémenté de la tâche généré par SQLite
+	        	title:
+	          		type: string
+	          		example: "Réviser cours d'API REST"
+	        	description:
+	          		type: string
+	          		example: "Faire linge"
+	          		nullable: true
+	        	done:
+	          		type: boolean
+	          		example: false
+
+	    ErrorDto:
+	    	type: object
+	      	required:
+	        	- field
+	        	- description
+	      	properties:
+	        	field:
+	          		type: string
+	          		example: "title"
+	          		description: nom du paramètre ou du champ JSON qui a échoué à la validation
+	        	description:
+	          		type: string
+	          		example: "Le titre est obligatoire."
+	          		description: Explication de l'erreur de validation

@@ -28,7 +28,14 @@
       <artifactId>jackson-annotations</artifactId>
       <version>${jackson.version}</version>
     </dependency>
-
+	
+	<!-- driver SQLite -->
+    <dependency>
+       <groupId>org.xerial</groupId>
+       <artifactId>sqlite-jdbc</artifactId>
+       <version>3.45.2.0</version>
+    </dependency>	
+    
     <!-- Logging API + backend -->
     <dependency>
       <groupId>org.slf4j</groupId>

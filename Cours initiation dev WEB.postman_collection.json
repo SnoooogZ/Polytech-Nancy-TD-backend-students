@@ -21,7 +21,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/tasks",
+          "raw": "http://localhost:8080/tasks?todo-only=true",
           "protocol": "http",
           "host": [
             "localhost"
@@ -29,6 +29,13 @@
           "port": "8080",
           "path": [
             "tasks"
+          ],
+          "query": [
+            {
+              "key": "todo-only",
+              "value": "true",
+              "type": "text"
+            }
           ]
         }
       },
@@ -67,7 +74,63 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"id\": 4,\r\n  \"title\": \"TD de Web\",\r\n  \"description\": \"finir td\",\r\n  \"done\": false\r\n}",
+          "raw": "{\r\n  \"title\": \"TD de Web\",\r\n  \"description\": \"finir td\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/tasks",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tasks"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /tasks test erreur titre",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"\",\r\n  \"description\": \"Le test du titre\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/tasks",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tasks"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /tasks test erreur longueur",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Tiiiiiiiiiiiiiiiiiiiiiiiitre bien lonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnng\",\r\n  \"description\": \"Le test du titre loooong\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -95,7 +158,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"id\": 1,\r\n  \"title\": \"Réviser DS de maths - URGENCE\",\r\n  \"description\": \"Séries numériques et probabilités.\",\r\n  \"done\": true\r\n}",
+          "raw": "{\r\n  \"title\": \"Réviser DS de maths - URGENCE!!!!!!\",\r\n  \"description\": \"Séries numériques et probabilités.\",\r\n  \"done\": true\r\n}",
           "options": {
             "raw": {
               "language": "json"
